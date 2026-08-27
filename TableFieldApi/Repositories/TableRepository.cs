@@ -7,6 +7,8 @@ namespace TableFieldApi.Repositories;
 
 public class TableRepository : ITableRepository
 {
+    private static readonly JsonSerializerOptions DeserializeOptions = new() { PropertyNameCaseInsensitive = true };
+
     private readonly Dictionary<string, Table> _tablesById;
 
     public TableRepository(IOptions<DataFileOptions> options, IHostEnvironment environment)
@@ -19,7 +21,7 @@ public class TableRepository : ITableRepository
         }
 
         var json = File.ReadAllText(path);
-        var tables = JsonSerializer.Deserialize<List<Table>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+        var tables = JsonSerializer.Deserialize<List<Table>>(json, DeserializeOptions)
             ?? throw new InvalidOperationException($"Tables data file at '{path}' deserialized to null.");
 
         _tablesById = tables.ToDictionary(t => t.Id);
@@ -28,7 +30,5 @@ public class TableRepository : ITableRepository
     public Table? GetById(string id) => _tablesById.GetValueOrDefault(id);
 
     public IReadOnlyList<Table> Search(string name) =>
-        _tablesById.Values
-            .Where(t => t.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        [.. _tablesById.Values.Where(t => t.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
 }
