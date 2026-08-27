@@ -24,7 +24,7 @@ Confirmed from the supplied data files (701 tables, 15,985 fields):
 - Every field's `tableId` resolves to a real table in the source data (no orphans) — but this is a property of the current dataset, not a guarantee the API enforces on read.
 - The dataset already contains duplicate table names (e.g. `"Deceased's Stockbroker"` appears twice under different IDs) and 11 tables with two fields sharing the same name. The API does not treat either as invalid.
 
-The files as supplied are named `tables[69].json` and `fields[48].json` (kept as-is rather than renamed to the brief's plain names) — the file path is read from configuration rather than hardcoded, so the bracketed names have no effect on the API's behavior.
+The files as supplied are named `tables[69].json` and `fields[48].json` (kept as-is rather than renamed to the brief's plain names) — the file path is read from configuration rather than hardcoded, so the bracketed names have no effect on the API's behavior. They live under `TableFieldApi/Data/` as part of the API project (copied to the build output on every build), not at the repo root.
 
 Implement the following features:
 

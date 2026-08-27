@@ -13,7 +13,7 @@ Suggested commit message is given for each step; adjust wording as you like.
   - PowerShell cmdlets (`Test-Path`, `Get-ChildItem`, `Copy-Item`, etc.) treat `[48]` as a wildcard character class unless you pass `-LiteralPath` instead of `-Path`.
   - bash/zsh will glob-expand an unquoted `fields[48].json` — always quote it.
   - The project's `CopyToOutputDirectory` setup (step 1) copies via a directory-level glob (`Data/*.json`) rather than an `Include` with the literal bracketed name, so the brackets never appear inside a glob *pattern* — only inside the *matched* filename, where they're harmless.
-- Commit `project-scope.md`, `implementation-plan.md`, `tables[69].json`, `fields[48].json`, `.gitignore`.
+- Commit `project-scope.md`, `implementation-plan.md`, `tables[69].json`, `fields[48].json`, `.gitignore`. (These root-level copies were later removed in favor of the copies under `TableFieldApi/Data/` added in step 1, once that became the single source the app actually reads from — see step 1.)
 
 **Commit:** `Initialize repository and add scope/data files`
 
@@ -23,7 +23,7 @@ Suggested commit message is given for each step; adjust wording as you like.
 - `dotnet new webapi -n TableFieldApi` (controller-based, not minimal APIs, to match the Controller → Service → Repository layering) and add to the solution.
 - `dotnet new xunit -n TableFieldApi.Tests`, add Moq, add a project reference to `TableFieldApi`, add to the solution.
 - Folders for `Services`, `Repositories`, `Models` (domain), `Contracts` (request/response DTOs), `Options` are created as their first files land in steps 2+ (git doesn't track empty directories, so there's nothing to scaffold here yet — `Controllers/` already exists from the template).
-- Copy `tables[69].json`/`fields[48].json` into the API project (`TableFieldApi/Data/`). The .NET SDK's Web template auto-includes every file under the project directory as an implicit `Content` item, so declaring `<Content Include="Data\*.json" CopyToOutputDirectory="PreserveNewest" />` collides with that (`NETSDK1022: Duplicate 'Content' items`). Use `<Content Update="Data\*.json" CopyToOutputDirectory="PreserveNewest" />` instead — it attaches the copy metadata to the already-implicit items rather than redeclaring them. Verified this correctly copies both bracketed filenames to `bin/Debug/net8.0/Data/` on build.
+- Copy `tables[69].json`/`fields[48].json` into the API project (`TableFieldApi/Data/`) and remove the now-redundant root-level copies — `TableFieldApi/Data/` is the single source the app reads from. The .NET SDK's Web template auto-includes every file under the project directory as an implicit `Content` item, so declaring `<Content Include="Data\*.json" CopyToOutputDirectory="PreserveNewest" />` collides with that (`NETSDK1022: Duplicate 'Content' items`). Use `<Content Update="Data\*.json" CopyToOutputDirectory="PreserveNewest" />` instead — it attaches the copy metadata to the already-implicit items rather than redeclaring them. Verified this correctly copies both bracketed filenames to `bin/Debug/net8.0/Data/` on build.
 - Confirm `dotnet build` and `dotnet test` (empty test project) both succeed.
 
 **Commit:** `Scaffold Web API and test projects`
