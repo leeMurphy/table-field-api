@@ -1,4 +1,5 @@
 using TableFieldApi.Options;
+using TableFieldApi.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -6,12 +7,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<DataFileOptions>(builder.Configuration.GetSection(DataFileOptions.SectionName));
 
+builder.Services.AddSingleton<ITableRepository, TableRepository>();
+builder.Services.AddSingleton<IFieldRepository, FieldRepository>();
+
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// Force eager construction so a missing/malformed data file fails startup instead of the first request.
+app.Services.GetRequiredService<ITableRepository>();
+app.Services.GetRequiredService<IFieldRepository>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
