@@ -1,3 +1,4 @@
+using TableFieldApi.Infrastructure;
 using TableFieldApi.Options;
 using TableFieldApi.Repositories;
 using TableFieldApi.Services;
@@ -14,6 +15,9 @@ builder.Services.AddSingleton<IFieldRepository, FieldRepository>();
 builder.Services.AddScoped<ITableService, TableService>();
 builder.Services.AddScoped<IFieldService, FieldService>();
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -26,6 +30,8 @@ app.Services.GetRequiredService<ITableRepository>();
 app.Services.GetRequiredService<IFieldRepository>();
 
 // Configure the HTTP request pipeline.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
