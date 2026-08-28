@@ -116,6 +116,28 @@ public class FieldRepository : IFieldRepository
 
         var tempPath = $"{_path}.tmp";
         File.WriteAllText(tempPath, json);
-        File.Move(tempPath, _path, overwrite: true);
+        MoveWithRetry(tempPath, _path);
+    }
+
+    // On Windows, File.Move can transiently fail with IOException/UnauthorizedAccessException when
+    // something else (observed: antivirus real-time scanning) briefly holds a handle on the
+    // destination right after it's written. Retry a few times with a short backoff rather than
+    // surfacing a spurious failure for what is otherwise a correctly-serialized write.
+    private static void MoveWithRetry(string sourcePath, string destinationPath)
+    {
+        const int maxAttempts = 5;
+
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                File.Move(sourcePath, destinationPath, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < maxAttempts && ex is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(10 * attempt);
+            }
+        }
     }
 }

@@ -96,6 +96,7 @@ Suggested commit message is given for each step; adjust wording as you like.
 
 - Use temp directories/files per test (never the real `tables.json`/`fields.json`) so tests are isolated and repeatable.
 - Cover: load success, load failure (missing/malformed file) throwing at construction, `GetById` hit/miss, add/update/delete mutating both memory and disk, concurrent writes not corrupting the file.
+- The concurrency test (50 parallel `Add` calls against one repository instance) surfaced a real, intermittent bug: `File.Move` in `Persist()` occasionally threw `UnauthorizedAccessException`/`IOException` on Windows — reproduced on 2 of 3 runs. This isn't a flaw in the locking (mutations are correctly serialized by the `lock`); it's something external (most likely Windows Defender's real-time scanning) transiently holding a handle on the freshly-written file right as the rename happens. Fixed by wrapping the move in a small bounded retry (`FieldRepository.MoveWithRetry`, 5 attempts with a short backoff) — confirmed clean across 10 repeated runs afterward.
 
 **Commit:** `Add repository unit tests`
 
@@ -115,6 +116,7 @@ Suggested commit message is given for each step; adjust wording as you like.
 ## 13. README
 
 - How to run (`dotnet run`), where Swagger UI lives, how to run tests (`dotnet test`), a one-paragraph summary of the layering/design decisions (can lift from `project-scope.md`).
+- Include a known-limitations note about `FieldRepository.MoveWithRetry` — the intermittent Windows file-lock issue it works around (see step 10), so it reads as a deliberate, understood tradeoff rather than unexplained code.
 
 **Commit:** `Add README`
 
