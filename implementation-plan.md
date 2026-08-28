@@ -102,7 +102,9 @@ Suggested commit message is given for each step; adjust wording as you like.
 
 ## 11. Unit tests — services
 
-- Mock the repositories (Moq) and test business rules in isolation: `Create` rejects an unknown `tableId`, `Update`/`Delete` throw `NotFoundException` for a missing id, `Search` matching behavior (case-insensitive, partial, empty query rejected), `GetWithFields` assembles the right subset.
+- Mock the repositories (Moq) and test business rules in isolation: `Create` rejects an unknown `tableId`, `Update`/`Delete` throw `NotFoundException` for a missing id, `GetWithFields` assembles the right subset.
+- `TableService.Search` is a pure passthrough (per step 5's decision — case-insensitive/partial matching lives in and is tested by `TableRepository`, and "empty query rejected" is enforced by controller-level model validation, not the service). So its test only checks delegation (same query in, same result out), not matching behavior — re-testing repository logic against a mock would be meaningless since the mock doesn't implement real matching.
+- Added a case for `FieldService.Update`'s race-safety: repository `GetById` finds the field, but repository `Update` still returns `false` (simulating a concurrent delete in between) — the service must still throw `NotFoundException` in that case, not blindly trust the earlier existence check.
 
 **Commit:** `Add service unit tests`
 
