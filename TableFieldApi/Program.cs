@@ -1,5 +1,6 @@
 using TableFieldApi.Options;
 using TableFieldApi.Repositories;
+using TableFieldApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,9 @@ builder.Services.Configure<DataFileOptions>(builder.Configuration.GetSection(Dat
 
 builder.Services.AddSingleton<ITableRepository, TableRepository>();
 builder.Services.AddSingleton<IFieldRepository, FieldRepository>();
+
+builder.Services.AddScoped<ITableService, TableService>();
+builder.Services.AddScoped<IFieldService, FieldService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
