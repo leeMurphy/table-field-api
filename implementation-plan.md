@@ -123,6 +123,8 @@ Suggested commit message is given for each step; adjust wording as you like.
 
 - How to run (`dotnet run`), where Swagger UI lives, how to run tests (`dotnet test`), a one-paragraph summary of the layering/design decisions (can lift from `project-scope.md`).
 - Include a known-limitations note about `FieldRepository.MoveWithRetry` — the intermittent Windows file-lock issue it works around (see step 10), so it reads as a deliberate, understood tradeoff rather than unexplained code.
+- Also noted the single-process assumption (in-memory store + file persistence isn't safe across multiple running instances) alongside it, since it's the same class of "not addressed, and here's why that's fine at this scope" limitation.
+- Verified live: ran `dotnet run --project TableFieldApi` and confirmed Swagger UI (`/swagger`) and a sample `GET /tables/{id}` both return `200`, matching the README's instructions, before killing the process. No tracked data files were touched (read-only requests only).
 
 **Commit:** `Add README`
 
