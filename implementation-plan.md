@@ -115,7 +115,7 @@ Suggested commit message is given for each step; adjust wording as you like.
 - `Program.cs` needed a trailing `public partial class Program { }` — the SDK's implicit top-level-statement `Program` class is `internal`, which `WebApplicationFactory<Program>` in the separate test assembly can't see otherwise.
 - `TableFieldApiFactory : WebApplicationFactory<Program>` writes its own fixed tables/fields JSON to a `TempDataFiles` temp directory per instance and overrides `DataFiles:TablesFilePath`/`FieldsFilePath` via `ConfigureAppConfiguration` to point at absolute paths there — same real-data isolation as the repository/service unit tests, never the tracked `Data/*.json`.
 - Each test constructs its own `TableFieldApiFactory` (rather than sharing one via `IClassFixture`) so mutation tests (create/update/delete) can't leak state into other tests — simplest way to keep tests independent given the repository's shared in-memory + on-disk state.
-- Ended up with 13 tests (5 for `/tables/*`, 8 for `/fields/*`) — a couple more 404 cases than the "one plus key errors" minimum (e.g. both `GetById` and `GetWithFields` unknown-table cases) since they were cheap once the factory existed.
+- Ended up with 13 tests (5 for `/tables/*`, 8 for `/fields/*`) — one more 404 case than the "one plus key errors" minimum (`GetById`'s unknown-table case) since it was cheap once the factory existed.
 
 **Commit:** `Add HTTP integration tests`
 

@@ -39,6 +39,7 @@ public class FieldsController : ControllerBase
     /// <param name="request">The field's new name.</param>
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public IActionResult Update(string id, UpdateFieldRequest request)
     {
